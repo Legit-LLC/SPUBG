@@ -1,0 +1,26 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Godot
+        run: |
+          mkdir -p ~/.config/godot ~/.local/share/godot
+          cp -r /root/.config/godot/. ~/.config/godot/
+          cp -r /root/.local/share/godot/. ~/.local/share/godot/
+      - name: Build APK
+        run: |
+          mkdir -p build
+          godot --headless --import
+          godot --headless --export-debug "Android" build/spubg.apk
+          test -f build/spubg.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SPUBG-android
+          path: build/spubg.apk
